@@ -1,0 +1,8 @@
+# Simulated demo data standing in for real Sentinel-2-derived NDVI data.
+plot_id,observation_date,ndvi
+RAMGANGA-DEMO-01,2025-01-15,0.24
+RAMGANGA-DEMO-01,2025-03-30,0.31
+RAMGANGA-DEMO-01,2025-06-10,0.39
+RAMGANGA-DEMO-01,2025-08-20,0.48
+RAMGANGA-DEMO-01,2025-10-30,0.56
+RAMGANGA-DEMO-01,2026-01-10,0.64

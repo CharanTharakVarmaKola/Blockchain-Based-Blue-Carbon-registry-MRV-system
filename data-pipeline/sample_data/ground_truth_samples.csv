@@ -1,0 +1,7 @@
+# Simulated demo data standing in for real field-app volunteer submissions.
+sample_id,plot_id,submission_date,latitude,longitude,sapling_count,survival_rate_percent
+RAM-GT-001,RAMGANGA-DEMO-01,2025-02-04,21.79205,88.38234,86,78
+RAM-GT-002,RAMGANGA-DEMO-01,2025-04-16,21.79218,88.38258,94,81
+RAM-GT-003,RAMGANGA-DEMO-01,2025-06-28,21.79229,88.38243,102,84
+RAM-GT-004,RAMGANGA-DEMO-01,2025-09-09,21.79212,88.38266,109,87
+RAM-GT-005,RAMGANGA-DEMO-01,2025-11-21,21.79231,88.38261,117,90

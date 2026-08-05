@@ -1,0 +1,4 @@
+# Python Data Pipeline Dependencies
+# Built using standard library modules (csv, json, math, argparse, pathlib)
+# Testing dependencies:
+pytest>=7.0.0
