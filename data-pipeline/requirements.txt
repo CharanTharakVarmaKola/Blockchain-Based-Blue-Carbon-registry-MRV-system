@@ -1,4 +1,14 @@
 # Python Data Pipeline Dependencies
-# Built using standard library modules (csv, json, math, argparse, pathlib)
+# Core dependencies:
+earthengine-api>=0.1.300
+shapely>=2.0.0
+geopandas>=0.12.0
+pyproj>=3.4.0
+# Satellite imagery processing:
+rasterio>=1.3.0
+numpy>=1.24.0
+pillow>=10.0.0
+# XML parsing for SAFE format:
+lxml>=4.9.0
 # Testing dependencies:
 pytest>=7.0.0

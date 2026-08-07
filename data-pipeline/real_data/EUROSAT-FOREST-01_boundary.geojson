@@ -1,0 +1,43 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "plot_id": "EUROSAT-FOREST-01",
+        "name": "EuroSAT Forest tile \u2014 real Sentinel-2 L2A data",
+        "source": "EuroSAT_MS (Zenodo 7711810, DOI: 10.5281/zenodo.7711810)",
+        "label": "Forest",
+        "bands": "B01-B12 (13 Sentinel-2 L2A bands, uint16 reflectance)",
+        "original_file": "Forest/Forest_1001.tif"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              88.38,
+              21.79
+            ],
+            [
+              88.384,
+              21.79
+            ],
+            [
+              88.384,
+              21.794
+            ],
+            [
+              88.38,
+              21.794
+            ],
+            [
+              88.38,
+              21.79
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

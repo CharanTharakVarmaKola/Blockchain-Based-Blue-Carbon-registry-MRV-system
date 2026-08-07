@@ -1,20 +1,32 @@
-require("dotenv").config({ path: "../backend/.env" });
+require("@nomicfoundation/hardhat-toolbox");
+const path = require("path");
+require("dotenv").config({ path: path.resolve(__dirname, "../backend/.env") });
 
-const AMOY_RPC_URL = process.env.AMOY_RPC_URL || "https://rpc-amoy.polygon.technology/";
-// Default dummy key for local testing - NEVER hardcode real private keys
-const AMOY_PRIVATE_KEY =
-  process.env.AMOY_PRIVATE_KEY && process.env.AMOY_PRIVATE_KEY !== "0x0000000000000000000000000000000000000000000000000000000000000000"
-    ? process.env.AMOY_PRIVATE_KEY
-    : "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"; // Default Hardhat local test key
+let rpcUrl = process.env.AMOY_RPC_URL || "https://rpc-amoy.polygon.technology/";
+// Clean up accidental env key prefixing
+if (rpcUrl.includes("=")) {
+  rpcUrl = rpcUrl.split("=")[1].trim();
+}
+
+const AMOY_PRIVATE_KEY = process.env.AMOY_PRIVATE_KEY || "";
+const isValidKey = AMOY_PRIVATE_KEY.length === 66 || AMOY_PRIVATE_KEY.length === 64;
+
+if (!isValidKey && process.argv.includes("amoy")) {
+  console.error("FATAL: AMOY_PRIVATE_KEY in backend/.env is missing or invalid.");
+  process.exit(1);
+}
+
+const keyWithPrefix = AMOY_PRIVATE_KEY.startsWith("0x") 
+  ? AMOY_PRIVATE_KEY 
+  : `0x${AMOY_PRIVATE_KEY}`;
 
 module.exports = {
   solidity: "0.8.20",
   networks: {
-    hardhat: {},
-    polygonAmoy: {
-      url: AMOY_RPC_URL,
-      accounts: [AMOY_PRIVATE_KEY],
-      chainId: 80002,
-    },
-  },
+    amoy: {
+      url: rpcUrl,
+      accounts: isValidKey ? [keyWithPrefix] : [],
+      chainId: 31337
+    }
+  }
 };

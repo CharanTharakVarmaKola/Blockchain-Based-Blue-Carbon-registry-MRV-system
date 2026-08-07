@@ -1,14 +1,14 @@
 import { Router } from "express";
-import { createHash } from "node:crypto";
 
 import { Plot, Report } from "../models/index.js";
 import { storeEvidence } from "../services/evidenceStore.js";
+import { canonicalEvidenceHash } from "../services/evidenceHash.js";
 
 export const reportsRouter = Router();
 
 reportsRouter.post("/", async (request, response, next) => {
   try {
-    const { plot_id: plotId, period, estimated_tCO2e: estimatedTCO2e } = request.body;
+    const { plot_id: plotId, period, estimated_tCO2e: estimatedTCO2e, formulaUsed, inputs } = request.body;
     const evidenceReferences =
       request.body.evidenceFileReferences ?? request.body.evidenceReferences;
 
@@ -29,15 +29,15 @@ reportsRouter.post("/", async (request, response, next) => {
     }
 
     const storedEvidence = await Promise.all(evidenceReferences.map(storeEvidence));
-    const evidenceHash = createHash("sha256")
-      .update(storedEvidence.map((evidence) => evidence.hash).join(":"))
-      .digest("hex");
+    const evidenceHash = canonicalEvidenceHash(storedEvidence);
     const report = await Report.create({
       plotId,
       period,
       estimatedTCO2e: Number(estimatedTCO2e),
       evidenceReferences: storedEvidence,
       evidenceHash,
+      formulaUsed: formulaUsed ?? null,
+      inputs: inputs ?? null,
     });
     return response.status(201).json(report);
   } catch (error) {

@@ -1,51 +1,82 @@
 import { useState } from "react";
 
-import { api } from "../api.js";
+import { fetchNdviAndEstimateCarbon, verifyReport } from "../api.js";
+
+const POLYGONSCAN_AMOY_BASE = "https://amoy.polygonscan.com/tx/";
 
 export default function VerifierPanel({ plotId, reports, onWorkflowChange }) {
   const [role, setRole] = useState("Developer");
-  const [period, setPeriod] = useState("2026-Q3");
-  const [tonnes, setTonnes] = useState("52.5");
-  const [evidenceReference, setEvidenceReference] = useState("sample_data/ndvi_timeseries.csv");
   const [reportId, setReportId] = useState("");
   const [decision, setDecision] = useState("approve");
   const [notes, setNotes] = useState("Demo review complete.");
-  const [message, setMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [lastTxHash, setLastTxHash] = useState(null);
+
   const pendingReports = reports.filter((report) => report.status === "submitted");
+
+  const clearMessages = () => {
+    setSuccessMessage("");
+    setErrorMessage("");
+    setLastTxHash(null);
+  };
 
   const submitReport = async (event) => {
     event.preventDefault();
+    if (isSubmitting) return;
+    clearMessages();
+    setIsSubmitting(true);
     try {
-      await api.post("/reports", {
-        plot_id: plotId,
-        period,
-        estimated_tCO2e: Number(tonnes),
-        evidenceFileReferences: [evidenceReference],
+      const result = await fetchNdviAndEstimateCarbon(plotId, {
+        calculateCarbon: true,
       });
-      setMessage("Report submitted for verification.");
+      const tco2e = result.carbonEstimate?.estimatedTCO2e;
+      setSuccessMessage(
+        `Pipeline ran successfully. Estimated tCO2e: ${Number(tco2e).toFixed(3)} ` +
+          `(report ${result.carbonEstimate?.reportId}).`
+      );
       await onWorkflowChange();
     } catch (requestError) {
-      setMessage(requestError.message);
+      setErrorMessage(
+        requestError.message || "Pipeline failed. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  const verifyReport = async (event) => {
+  const handleVerifyReport = async (event) => {
     event.preventDefault();
+    if (isSubmitting) return;
     if (!reportId) {
-      setMessage("Select a submitted report first.");
+      setErrorMessage("Select a submitted report first.");
       return;
     }
+    clearMessages();
+    setIsSubmitting(true);
     try {
-      await api.post(`/reports/${reportId}/verify`, {
+      const result = await verifyReport(reportId, {
         decision,
         verifierName: "Demo Verifier",
         notes,
       });
-      setMessage(`Report ${decision === "approve" ? "verified and minted" : "flagged"}.`);
+      const action = decision === "approve" ? "verified and minted" : "flagged";
+      setSuccessMessage(
+        `Report ${action} successfully.` +
+          (result.tokenId ? ` Token ID: #${result.tokenId}` : "")
+      );
+      if (result.report?.txHash) {
+        setLastTxHash(result.report.txHash);
+      }
       setReportId("");
       await onWorkflowChange();
     } catch (requestError) {
-      setMessage(requestError.message);
+      setErrorMessage(
+        requestError.message || "Verification failed. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -57,29 +88,83 @@ export default function VerifierPanel({ plotId, reports, onWorkflowChange }) {
           <option>Developer</option><option>Verifier</option><option>Public</option>
         </select>
       </div>
+
       {role === "Developer" && (
         <form onSubmit={submitReport}>
-          <label>Period<input value={period} onChange={(event) => setPeriod(event.target.value)} required /></label>
-          <label>Estimated tCO2e<input type="number" min="0.001" step="0.001" value={tonnes} onChange={(event) => setTonnes(event.target.value)} required /></label>
-          <label>Evidence reference<input value={evidenceReference} onChange={(event) => setEvidenceReference(event.target.value)} required /></label>
-          <button className="primary-button" type="submit">Submit report</button>
+          <p className="helper-text">
+            Run the Sentinel-2 pipeline on the real EuroSAT tile for <strong>{plotId}</strong>.
+            The backend will compute NDVI, estimate tCO2e, and create a report.
+          </p>
+          <button className="primary-button" type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Running pipeline..." : "Run pipeline & submit report"}
+          </button>
         </form>
       )}
+
       {role === "Verifier" && (
-        <form onSubmit={verifyReport}>
-          <label>Submitted report
-            <select value={reportId} onChange={(event) => setReportId(event.target.value)}>
+        <form onSubmit={handleVerifyReport}>
+          <label>
+            Submitted report
+            <select
+              value={reportId}
+              onChange={(event) => setReportId(event.target.value)}
+              disabled={isSubmitting}
+            >
               <option value="">Select a report</option>
-              {pendingReports.map((report) => <option key={report.id} value={report.id}>{report.period} · {report.estimatedTCO2e} tCO2e</option>)}
+              {pendingReports.map((report) => (
+                <option key={report.id} value={report.id}>
+                  {report.period} - {report.estimatedTCO2e} tCO2e
+                </option>
+              ))}
             </select>
           </label>
-          <label>Decision<select value={decision} onChange={(event) => setDecision(event.target.value)}><option value="approve">Approve</option><option value="flag">Flag</option></select></label>
-          <label>Notes<textarea value={notes} onChange={(event) => setNotes(event.target.value)} /></label>
-          <button className="primary-button" type="submit">Record decision</button>
+          <label>
+            Decision
+            <select
+              value={decision}
+              onChange={(event) => setDecision(event.target.value)}
+              disabled={isSubmitting}
+            >
+              <option value="approve">Approve</option>
+              <option value="flag">Flag</option>
+            </select>
+          </label>
+          <label>
+            Notes
+            <textarea
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+              disabled={isSubmitting}
+            />
+          </label>
+          <button className="primary-button" type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Processing..." : "Record decision"}
+          </button>
         </form>
       )}
-      {role === "Public" && <p className="helper-text">Public users can inspect the map, reports, evidence hashes, and credit chain.</p>}
-      {message && <p className="panel-message">{message}</p>}
+
+      {role === "Public" && (
+        <p className="helper-text">
+          Public users can inspect the map, reports, evidence hashes, and credit chain.
+        </p>
+      )}
+
+      {successMessage && <p className="panel-message success">{successMessage}</p>}
+      {errorMessage && <p className="panel-message error">{errorMessage}</p>}
+
+      {lastTxHash && (
+        <div className="tx-hash-display">
+          <p>Transaction confirmed on Polygon Amoy:</p>
+          <a
+            href={`${POLYGONSCAN_AMOY_BASE}${lastTxHash}`}
+            target="_blank"
+            rel="noreferrer"
+            className="tx-link"
+          >
+            View on PolygonScan
+          </a>
+        </div>
+      )}
     </aside>
   );
 }

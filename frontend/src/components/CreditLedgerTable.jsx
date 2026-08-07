@@ -1,32 +1,65 @@
 import { useEffect, useState } from "react";
 
-import { api } from "../api.js";
+import { getLedger } from "../api.js";
+
+const POLYGONSCAN_AMOY_BASE = "https://amoy.polygonscan.com/tx/";
 
 export default function CreditLedgerTable() {
   const [ledger, setLedger] = useState([]);
-  const [integrity, setIntegrity] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const loadLedger = async () => {
-    try {
-      setLedger(await api.get("/ledger"));
-    } catch (requestError) {
-      setError(requestError.message);
-    }
-  };
-
   useEffect(() => {
-    loadLedger();
+    let cancelled = false;
+    async function fetchLedger() {
+      try {
+        const data = await getLedger();
+        if (!cancelled) {
+          setLedger(data);
+          setLoading(false);
+        }
+      } catch (requestError) {
+        if (!cancelled) {
+          setError(requestError.message);
+          setLoading(false);
+        }
+      }
+    }
+    fetchLedger();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const verifyIntegrity = async () => {
-    try {
-      setIntegrity((await api.get("/ledger/verify")).valid);
-      await loadLedger();
-    } catch (requestError) {
-      setError(requestError.message);
-    }
-  };
+  if (loading) {
+    return (
+      <section className="panel ledger-panel">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">Cryptographic Ledger</p>
+            <h2>Append-Only Credit Chain</h2>
+          </div>
+        </div>
+        <div className="loading-state">
+          <p>Loading on-chain credit records...</p>
+        </div>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section className="panel ledger-panel">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">Cryptographic Ledger</p>
+            <h2>Append-Only Credit Chain</h2>
+          </div>
+        </div>
+        <p className="error-banner">{error}</p>
+      </section>
+    );
+  }
 
   return (
     <section className="panel ledger-panel">
@@ -35,47 +68,49 @@ export default function CreditLedgerTable() {
           <p className="eyebrow">Cryptographic Ledger</p>
           <h2>Append-Only Credit Chain</h2>
         </div>
-        <button className="primary-button" onClick={verifyIntegrity}>
-          🔍 Verify Chain Integrity
-        </button>
       </div>
-
-      {integrity !== null && (
-        <p className={integrity ? "integrity-message valid" : "integrity-message invalid"}>
-          {integrity ? "✓ Cryptographic SHA-256 hash chain integrity verified! All blocks intact." : "⚠ Hash chain integrity failure detected!"}
-        </p>
-      )}
-
-      {error && <p className="error-banner">⚠️ {error}</p>}
 
       <div className="table-wrap">
         <table>
           <thead>
             <tr>
+              <th>Token ID</th>
               <th>Plot ID</th>
-              <th>Period</th>
               <th>tCO2e Minted</th>
-              <th>Verifier Attestation</th>
+              <th>Evidence Hash</th>
               <th>Timestamp</th>
-              <th>Block SHA-256 Hash</th>
+              <th>Transaction</th>
             </tr>
           </thead>
           <tbody>
             {ledger.length === 0 ? (
               <tr>
-                <td colSpan="6" style={{ textAlign: "center", padding: "24px", color: "var(--text-muted)" }}>
+                <td colSpan="6" className="empty-state">
                   No verified credit tokens have been minted on the ledger yet.
                 </td>
               </tr>
             ) : (
               ledger.map((entry) => (
-                <tr key={entry.thisHash}>
+                <tr key={entry.tokenId}>
+                  <td><strong>#{entry.tokenId}</strong></td>
                   <td><strong>{entry.plotId}</strong></td>
-                  <td>{entry.period}</td>
-                  <td style={{ color: "var(--accent-primary)", fontWeight: "700" }}>{entry.tCO2e} tCO2e</td>
-                  <td>{entry.verifier}</td>
-                  <td>{new Date(entry.timestamp).toLocaleString()}</td>
-                  <td className="hash-cell">{entry.thisHash}</td>
+                  <td className="tco2e-cell">{entry.amount.toFixed(3)} tCO2e</td>
+                  <td className="hash-cell">{entry.evidenceHash}</td>
+                  <td>{new Date(entry.timestamp * 1000).toLocaleDateString()}</td>
+                  <td>
+                    {entry.txHash ? (
+                      <a
+                        href={`${POLYGONSCAN_AMOY_BASE}${entry.txHash}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="tx-link"
+                      >
+                        View Tx
+                      </a>
+                    ) : (
+                      <span className="no-tx">N/A</span>
+                    )}
+                  </td>
                 </tr>
               ))
             )}

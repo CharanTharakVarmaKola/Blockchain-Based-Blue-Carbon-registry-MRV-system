@@ -10,12 +10,54 @@ async function request(path, options = {}) {
   return response.json();
 }
 
-export const api = {
-  get: (path) => request(path),
-  post: (path, body) =>
-    request(path, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    }),
-};
+export function getPlots() {
+  return request("/plots");
+}
+
+export function createPlot(data) {
+  return request("/plots", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+}
+
+export function getPlotNdvi(plotId) {
+  return request(`/plots/${plotId}/ndvi`);
+}
+
+export function getReports() {
+  return request("/reports");
+}
+
+export function createReport(data) {
+  return request("/reports", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+}
+
+export function verifyReport(id, data) {
+  return request(`/reports/${id}/verify`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+}
+
+export function getLedger() {
+  return request("/ledger");
+}
+
+export function fetchNdviAndEstimateCarbon(plotId, { calculateCarbon = false } = {}) {
+  return request(`/plots/${plotId}/ndvi/fetch`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ calculateCarbon }),
+  });
+}
+
+export function verifyCreditHash(evidenceHash) {
+  return request(`/ledger/verify?evidenceHash=${encodeURIComponent(evidenceHash)}`);
+}

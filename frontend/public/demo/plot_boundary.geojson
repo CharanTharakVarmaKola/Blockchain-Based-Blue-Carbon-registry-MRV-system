@@ -1,9 +1,0 @@
-{
-  "comment": "Simulated demo data standing in for real Sentinel-2 and field-app data.",
-  "type": "FeatureCollection",
-  "features": [{
-    "type": "Feature",
-    "properties": { "plot_id": "RAMGANGA-DEMO-01", "name": "Ramganga Village Semi-Restored Mangrove Plot (demo)" },
-    "geometry": { "type": "Polygon", "coordinates": [[[88.38225, 21.79195], [88.38270, 21.79195], [88.38270, 21.79235], [88.38225, 21.79235], [88.38225, 21.79195]]] }
-  }]
-}

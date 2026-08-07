@@ -476,4 +476,149 @@ tr:hover td {
   .leaflet-map {
     height: 380px;
   }
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Plot Selector */
+.plot-selector {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.selector-label {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.plot-selector select {
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  background: #090e0c;
+  color: var(--text-main);
+  font-size: 0.9rem;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
+.plot-selector select:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+/* Single-page two-column layout */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.left-column, .right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Link-style button for evidence check */
+.link-button {
+  background: none;
+  border: none;
+  color: #38bdf8;
+  font-size: 0.84rem;
+  font-weight: 500;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.link-button:hover {
+  text-decoration: underline;
+  color: #7dd3fc;
+}
+
+/* EvidenceChecker */
+.evidence-checker {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  background: #090e0c;
+  border: 1px solid var(--border-card);
+}
+
+.evidence-hash-display {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.evidence-hash-display strong {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.evidence-hash-display .hash-value {
+  margin-top: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--accent-primary);
+  word-break: break-all;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.verification-result {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.verification-result.verified {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.verification-result.tampered {
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.verification-result .status-icon {
+  display: block;
+  font-size: 1.1rem;
+  margin-bottom: 4px;
+}
+
+.verification-result p {
+  margin: 0;
+  font-weight: 400;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+/* Empty chart state */
+.empty-chart {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* Loading state */
+.loading-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+  font-size: 1rem;
 }
